@@ -38,9 +38,8 @@
       "entry": ["scripts/*.mjs"],
       "project": ["scripts/**/*.mjs", "*.{js,mjs,cjs,ts}"],
 
-      // `lefthook` is never imported or run from a script: `pnpm install`
-      // wires it into .git/hooks, and git invokes it from there (see
-      // lefthook.yml). knip cannot see that, so it reads as an unused devDep.
+      // `lefthook` is a required CLI installed from this workspace: the git
+      // hooks invoke `pnpm exec lefthook`, but no source file imports it.
       "ignoreDependencies": ["lefthook"],
 
       // Binaries pinned in mise.toml rather than package.json, guarded by
