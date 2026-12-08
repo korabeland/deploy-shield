@@ -10,7 +10,7 @@ Run:
 pnpm check
 ```
 
-This runs everything the pre-push hook runs: tests, typecheck, jscpd, changed-file coverage, `pnpm audit`, and OSV-Scanner. Fix failures before committing; don't route around them.
+This runs everything the pre-push hook runs: tests, typecheck, jscpd, knip, changed-file coverage, `pnpm audit`, and OSV-Scanner. Fix failures before committing; don't route around them.
 
 ## Never use `--no-verify`
 
