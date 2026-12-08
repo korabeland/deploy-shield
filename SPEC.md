@@ -74,6 +74,7 @@ Runs on every local commit — fast gates only (community consensus: past ~10s, 
 - Full test suite
 - Repo-wide typecheck (`tsc --noEmit`, TypeScript strict)
 - **jscpd** — repo-wide duplication capped under 3% (a repo-wide ratio; can't be computed from staged files alone)
+- **knip** — dead code across every workspace: unused files, exports, and dependencies (added after v1; config in `knip.jsonc`; ~0.5s, repo-wide so it cannot run on staged files, and pre-push rather than pre-commit so a commit that lands an export before its consumer is not rejected)
 - **Changed-file coverage** — ≥85% coverage on changed files (custom script over Vitest coverage JSON)
 - Blocking dependency audit: `pnpm audit` + **OSV-Scanner**
 
@@ -87,7 +88,7 @@ Runs on every local commit — fast gates only (community consensus: past ~10s, 
 6. Secret scan (gitleaks full history diff)
 7. YAML / workflow lint (yamllint + actionlint)
 
-Two further jobs run alongside: an **OSV-Scanner** scan (reusable-workflow call) and the **gate self-verification suite**. An **aggregator job (`gate`)** needs all of the above and fails unless every one succeeded. The shipped ruleset (`.github/rulesets/main.json`) requires only `gate` — one stable check name, so adding or renaming checks never touches repo settings (a renamed required job silently orphans branch protection and blocks all merges). All jobs live in one always-running workflow — no `paths:` triggers, or skipped workflows leave PRs waiting forever on a check that never runs. Merge to `main` triggers the deploy job. There is no other path to production.
+**Amended (post-v1):** an eighth parallel check, **knip** (dead-code detection), joins the list above and is a `needs:` entry of the `gate` aggregator, so the ruleset needed no change. Two further jobs run alongside: an **OSV-Scanner** scan (reusable-workflow call) and the **gate self-verification suite**. An **aggregator job (`gate`)** needs all of the above and fails unless every one succeeded. The shipped ruleset (`.github/rulesets/main.json`) requires only `gate` — one stable check name, so adding or renaming checks never touches repo settings (a renamed required job silently orphans branch protection and blocks all merges). All jobs live in one always-running workflow — no `paths:` triggers, or skipped workflows leave PRs waiting forever on a check that never runs. Merge to `main` triggers the deploy job. There is no other path to production.
 
 ### Tier 4 — Nightly (scheduled workflow)
 
@@ -157,6 +158,7 @@ Designed so parallel agent fleets can build without stepping on each other:
 | Prettier | Formatting |
 | dependency-cruiser | Architecture boundary enforcement |
 | jscpd | Copy-paste / duplication detection |
+| knip | Dead-code detection: unused files, exports, dependencies per workspace (chosen over ts-prune/ts-unused-exports/depcheck, which each cover only one of the three, and are unmaintained or lack workspace support) |
 | Vitest + @vitest/coverage-v8 | Tests + coverage |
 | Stryker (@stryker-mutator/vitest-runner) | Mutation testing |
 | Semgrep | Nightly SAST (PyPI/Docker distribution — the npm `semgrep` package is a placeholder, never install it) |

@@ -1,0 +1,67 @@
+// Dead-code gate (knip): unused files, exports, and dependencies across every
+// workspace. Runs at pre-push (`pnpm exec knip`), in CI's `knip` job (a required
+// input to the `gate` aggregator), and in `pnpm check`.
+//
+// This file is the only place knip is tuned — see README "Thresholds and where
+// they live". Anything added to an ignore list below needs a comment saying
+// WHY it is a false positive; "knip flagged it" is not a reason. If code is
+// genuinely dead, delete it instead of ignoring it.
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+
+  // Report unused exports of entry files too (knip skips them by default as
+  // "public API"). Nothing in this monorepo is published, so a symbol that
+  // `packages/contracts` exports but no workspace imports is dead code.
+  "includeEntryExports": true,
+
+  // Baseline of dead code that existed when this gate was added. Recorded
+  // rather than deleted (removing it was out of scope for the PR that
+  // introduced knip). Shrink this list, never grow it.
+  //
+  // - `HealthStatus` (packages/contracts/src/types.ts) is exported from the
+  //   contracts barrel but nothing in the repo imports it yet. It is the
+  //   inferred type of `HealthStatusSchema`, part of the contract surface a
+  //   new service is expected to consume, so it is kept. It is marked with a
+  //   `/** @public */` JSDoc tag at the declaration, which knip honours; a
+  //   per-file `ignoreIssues` entry was rejected because it would silently
+  //   exempt every future type added to that file.
+
+  // Entry points are declared per workspace so that code reachable only from
+  // them is never reported. When adding a workspace under packages/ or
+  // services/, it is picked up by the matching glob below; add a new key only
+  // if its entry points differ. Test files (*.test.ts) are entries via knip's
+  // vitest plugin and need no listing.
+  "workspaces": {
+    ".": {
+      // Standalone Node scripts invoked from CI/nightly workflows and hooks,
+      // never imported by workspace code.
+      "entry": ["scripts/*.mjs"],
+      "project": ["scripts/**/*.mjs", "*.{js,mjs,cjs,ts}"],
+
+      // `lefthook` is never imported or run from a script: `pnpm install`
+      // wires it into .git/hooks, and git invokes it from there (see
+      // lefthook.yml). knip cannot see that, so it reads as an unused devDep.
+      "ignoreDependencies": ["lefthook"],
+
+      // Binaries pinned in mise.toml rather than package.json, guarded by
+      // `command -v` in lefthook.yml and `pnpm check`. Not npm packages, so
+      // knip reports them as "unlisted binaries".
+      "ignoreBinaries": ["osv-scanner"],
+    },
+
+    "packages/contracts": {
+      // Everything the package exposes goes through the barrel — this is the
+      // `exports` target in package.json (dist/index.js is built from here).
+      "entry": ["src/index.ts"],
+      "project": ["src/**/*.ts"],
+    },
+
+    "services/*": {
+      // Vercel serverless functions: files under api/ are routed by URL by
+      // the platform rather than imported by application code, so each one is an
+      // entry point (without this, a handler lacking a test would read as dead).
+      "entry": ["api/*.ts"],
+      "project": ["src/**/*.ts", "api/**/*.ts"],
+    },
+  },
+}

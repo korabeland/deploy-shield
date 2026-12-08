@@ -606,6 +606,61 @@ $LAST_OUTPUT"
 }
 
 # ---------------------------------------------------------------------------
+# Scenario k — dead code rejected at pre-push (knip), and by CI directly
+# ---------------------------------------------------------------------------
+
+scenario_k_knip() {
+  section "Scenario k: unreferenced file rejected at pre-push (knip)"
+
+  # Lint-, format-, and type-clean, but nothing imports it and it is not an
+  # entry point — knip's "unused file" is the only thing wrong with it.
+  cat >"$REPO/services/example-service/src/gate-verify-dead.ts" <<'EOF'
+export function triple(value: number): number {
+  return value * 3;
+}
+EOF
+
+  (cd "$REPO" && git add services/example-service/src/gate-verify-dead.ts)
+  capture git commit -q -m "chore: add unreferenced file"
+  if [ "$LAST_STATUS" -ne 0 ]; then
+    record_fail "k-dead-code-rejected-at-pre-push" \
+      "setup for this scenario failed: the commit itself was rejected at pre-commit (it should be lint- and format-clean):
+$LAST_OUTPUT"
+    reset_repo
+    return
+  fi
+
+  capture pnpm exec lefthook run pre-push
+  if [ "$LAST_STATUS" -eq 0 ]; then
+    record_fail "k-dead-code-rejected-at-pre-push" "lefthook run pre-push unexpectedly SUCCEEDED"
+  elif grep -qi "mise install" <<<"$LAST_OUTPUT"; then
+    record_fail "k-dead-code-rejected-at-pre-push" \
+      "pre-push failed, but for the wrong reason:
+$LAST_OUTPUT"
+  elif grep -q "gate-verify-dead.ts" <<<"$LAST_OUTPUT"; then
+    record_pass "k-dead-code-rejected-at-pre-push"
+  else
+    record_fail "k-dead-code-rejected-at-pre-push" \
+      "pre-push failed, but did not name the dead file:
+$LAST_OUTPUT"
+  fi
+
+  # CI-parity leg: the knip job's exact command against the same bad tree.
+  capture pnpm exec knip
+  if [ "$LAST_STATUS" -eq 0 ]; then
+    record_fail "k-dead-code-rejected-in-ci" "CI's knip command unexpectedly SUCCEEDED"
+  elif grep -q "gate-verify-dead.ts" <<<"$LAST_OUTPUT"; then
+    record_pass "k-dead-code-rejected-in-ci"
+  else
+    record_fail "k-dead-code-rejected-in-ci" \
+      "CI's knip command failed, but did not name the dead file:
+$LAST_OUTPUT"
+  fi
+
+  reset_repo
+}
+
+# ---------------------------------------------------------------------------
 # Scenario e — positive control: a clean, well-formed, tested change commits
 # and passes pre-push on main (catches gates so broken they reject
 # everything)
@@ -653,6 +708,7 @@ scenario_g_prettier
 scenario_h_shellcheck
 scenario_i_yamllint
 scenario_j_actionlint
+scenario_k_knip
 scenario_e_positive_control
 
 suite_end=$(date +%s)

@@ -11,7 +11,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.base.json",
     "lint": "eslint . --max-warnings 0 && prettier --check .",
-    "check": "pnpm run test && pnpm run typecheck && pnpm exec jscpd . && pnpm exec vitest run --coverage && node scripts/changed-coverage.mjs && pnpm audit --audit-level high && (command -v osv-scanner >/dev/null 2>&1 || { echo \"osv-scanner missing \u2014 run 'mise install'\"; exit 1; }) && osv-scanner scan --lockfile=pnpm-lock.yaml"
+    "check": "pnpm run test && pnpm run typecheck && pnpm exec jscpd . && pnpm exec knip && pnpm exec vitest run --coverage && node scripts/changed-coverage.mjs && pnpm audit --audit-level high && (command -v osv-scanner >/dev/null 2>&1 || { echo \"osv-scanner missing \u2014 run 'mise install'\"; exit 1; }) && osv-scanner scan --lockfile=pnpm-lock.yaml"
   },
   "devDependencies": {
     "@stryker-mutator/core": "9.6.1",
@@ -21,6 +21,7 @@
     "dependency-cruiser": "18.1.0",
     "eslint": "10.7.0",
     "jscpd": "5.0.12",
+    "knip": "6.53.0",
     "lefthook": "2.2.2",
     "prettier": "3.9.10",
     "typescript": "6.0.3",

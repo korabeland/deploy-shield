@@ -72,6 +72,14 @@ pre-push:
     - name: jscpd
       run: pnpm exec jscpd .
 
+    - name: knip
+      # Dead code: unused files, exports, and dependencies across every
+      # workspace. Whole-repo analysis (it cannot be computed from staged
+      # files), but ~0.5s, so it sits here rather than at pre-commit, where
+      # a commit that adds an export before its consumer would fail. Config
+      # lives in knip.jsonc.
+      run: pnpm exec knip
+
     - name: changed-coverage
       run: pnpm exec vitest run --coverage && node scripts/changed-coverage.mjs
 

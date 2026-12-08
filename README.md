@@ -11,8 +11,8 @@ AI agents meet whatever quality bar you set. The pipeline *is* the bar: Deploy S
 
 ```mermaid
 flowchart TD
-    A["Tier 1 — Pre-commit\n(lefthook, ~3-5s)\ngitleaks, eslint, prettier,\ndependency-cruiser, shellcheck/yamllint/actionlint"] --> B["Tier 2 — Pre-push\n(lefthook)\ntests, typecheck, jscpd,\nchanged-file coverage, pnpm audit + osv-scanner"]
-    B --> C["Tier 3 — CI on PR\n(GitHub Actions, gate aggregator)\n9 checks: lint, typecheck, architecture,\ntests-build, quality, secrets, workflow-lint,\nosv, self-verify"]
+    A["Tier 1 — Pre-commit\n(lefthook, ~3-5s)\ngitleaks, eslint, prettier,\ndependency-cruiser, shellcheck/yamllint/actionlint"] --> B["Tier 2 — Pre-push\n(lefthook)\ntests, typecheck, jscpd, knip,\nchanged-file coverage, pnpm audit + osv-scanner"]
+    B --> C["Tier 3 — CI on PR\n(GitHub Actions, gate aggregator)\n10 checks: lint, typecheck, architecture,\nknip, tests-build, quality, secrets, workflow-lint,\nosv, self-verify"]
     C --> D["Deploy\n(push to this repo's main, CI-only)\nvercel build + vercel deploy --prebuilt"]
     E["Tier 4 — Nightly\n(scheduled)\nsemgrep, stryker mutation, license audit"] -.->|"red run files/updates\na labeled GitHub issue"| F[GitHub Issue]
     C -.->|"deploys stay governed by Tier 3"| E
@@ -36,8 +36,8 @@ flowchart TD
 | Tier | Trigger | Jobs |
 |---|---|---|
 | Pre-commit (`lefthook.yml`) | Every local commit | `gitleaks`, `eslint`, `prettier`, `dependency-cruiser`, `shellcheck` / `yamllint` / `actionlint` (glob-gated) |
-| Pre-push (`lefthook.yml`) | Every local push | `test`, `typecheck`, `jscpd`, `changed-coverage`, `audit` (`pnpm audit --audit-level high`), `osv-scanner` |
-| CI on PR (`.github/workflows/ci.yml`) | Every PR + push to `main` | `lint`, `typecheck`, `architecture`, `tests-build`, `quality`, `secrets`, `workflow-lint`, `osv`, `self-verify` — all required via the `gate` aggregator |
+| Pre-push (`lefthook.yml`) | Every local push | `test`, `typecheck`, `jscpd`, `knip`, `changed-coverage`, `audit` (`pnpm audit --audit-level high`), `osv-scanner` |
+| CI on PR (`.github/workflows/ci.yml`) | Every PR + push to `main` | `lint`, `typecheck`, `architecture`, `knip`, `tests-build`, `quality`, `secrets`, `workflow-lint`, `osv`, `self-verify` — all required via the `gate` aggregator |
 | Nightly (`.github/workflows/nightly.yml`) | Scheduled (03:00 UTC) + manual dispatch | `semgrep`, `mutation` (Stryker, per-package matrix), `licenses` — a red run files/updates a deduplicated `nightly-failure` issue |
 
 ## Thresholds
@@ -50,6 +50,7 @@ Every threshold lives in a visible config file, never hardcoded in a script.
 | Duplication | <3% | `.jscpd.json` → `threshold` |
 | Mutation score (visible bar) | `high: 80` | `packages/contracts/stryker.config.json`, `services/example-service/stryker.config.json` → `thresholds.high` |
 | Mutation score (failure line) | `break: 70` | same files → `thresholds.break` — **documented ratchet: raise `break` 70 → 80 once the score is stable**, matching `high` |
+| Dead code (unused files, exports, dependencies) | 0 issues | `knip.jsonc` (entry points per workspace; baseline of known exceptions, each with a reason) |
 | Lint warnings | 0 | `lint` script in `package.json` (`eslint . --max-warnings 0`) |
 | Dependency audit severity | `high` | `lefthook.yml` pre-push `audit` job (`pnpm audit --audit-level high`) |
 | License allowlist | see below | `.github/workflows/nightly.yml` → `licenses` job, `ALLOWED_LICENSES` env |

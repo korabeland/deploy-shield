@@ -60,6 +60,21 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec depcruise --config .dependency-cruiser.cjs packages services
 
+  knip:
+    name: knip
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: corepack enable
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Dead code: unused files, exports, and dependencies. Entry points and
+      # the baseline of known exceptions live in knip.jsonc.
+      - run: pnpm exec knip
+
   tests-build:
     name: tests-build
     runs-on: ubuntu-latest
@@ -174,6 +189,7 @@ jobs:
       - lint
       - typecheck
       - architecture
+      - knip
       - tests-build
       - quality
       - secrets

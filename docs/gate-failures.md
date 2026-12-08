@@ -39,6 +39,13 @@ For every gate: what a failure means, the sanctioned fix, and the sanctioned ove
 - **Fix:** extract the duplicated logic into a shared helper (in `packages/contracts` if it crosses a service boundary, otherwise local to the package).
 - **Override:** genuinely unavoidable duplication (e.g. generated code, fixture data) can be excluded via `.jscpd.json`'s ignore patterns — scope the pattern to the specific files, not a broad glob.
 
+## knip (dead code)
+
+- **Runs:** pre-push (`pnpm exec knip`), CI `knip` job, `pnpm check`.
+- **Failure means:** knip found an unused file, an unused export, or an unused or unlisted dependency in some workspace. Agents copy patterns they find, so unused code left in place spreads — this gate keeps it out.
+- **Fix:** delete the dead code (or remove the dependency from that workspace's `package.json`). If the symbol is meant to be used, import it from where it belongs. For an unlisted dependency, add it to the workspace that imports it.
+- **Override:** a genuine false positive is recorded in `knip.jsonc` with a comment saying why it is a false positive — a new entry point goes under that workspace's `entry`, a tool-only dependency under `ignoreDependencies`. For a single symbol that is deliberately kept as contract surface, tag its declaration `/** @public ... */`. "Knip flagged it" is not a reason; the baseline list only shrinks.
+
 ## Changed-file coverage (<85%)
 
 - **Runs:** pre-push (`vitest run --coverage && node scripts/changed-coverage.mjs`), CI `quality` job (against the PR base SHA).
@@ -106,7 +113,7 @@ For every gate: what a failure means, the sanctioned fix, and the sanctioned ove
 ## self-verify (gate self-verification suite)
 
 - **Runs:** CI `self-verify` job (`bash tests/gates/verify-gates.sh`); runnable locally the same way.
-- **Failure means:** a *gate itself* regressed — one of the covered gates (gitleaks, ESLint, dependency-cruiser, changed-file coverage) stopped rejecting bad input, or a supposedly-clean commit stopped passing. This is almost never caused by your feature change directly; it's caused by changes to gate configs.
+- **Failure means:** a *gate itself* regressed — one of the covered gates (gitleaks, ESLint, dependency-cruiser, changed-file coverage, knip) stopped rejecting bad input, or a supposedly-clean commit stopped passing. This is almost never caused by your feature change directly; it's caused by changes to gate configs.
 - **Fix:** the fix nearly always lives in `lefthook.yml`, `.github/workflows/ci.yml`, or `tests/gates/verify-gates.sh` together — any change to a gate command must update all three surfaces in the same commit (see AGENTS.md). Run the suite locally for the failing scenario's output.
 - **Override:** none. A red self-verify means the safety net has a hole; nothing else merges through it.
 
