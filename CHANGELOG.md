@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 Releases are the **only** update signal for downstream clones — there is no mechanism that propagates template changes into a repo that already ran "Use this template". Check this file (or the GitHub Releases page) against your clone's `package.json` → `deployShield.templateVersion` to see whether you're behind.
 
+## [Unreleased]
+
+### Security
+
+- Raised the `vite` pin from 8.1.6 to 8.1.7, which fixes a critical remote code execution flaw in its development server ([GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7)). Vite is here through Vitest, for development only.
+- Required patched `semver` releases (6.3.2 and 7.8.6 or later) to clear a moderate denial-of-service advisory that failed the whole-lockfile OSV scan ([GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6)).
+
 ## [1.4.0] - 2026-07-19
 
 ### Added
