@@ -13,21 +13,21 @@ For every gate: what a failure means, the sanctioned fix, and the sanctioned ove
 
 ## ESLint zero-warnings
 
-- **Runs:** pre-commit (`eslint --max-warnings 0 {staged_files}`), CI `lint` job (`eslint . --max-warnings 0`).
+- **Runs:** pre-commit (`eslint --max-warnings 0 {staged_files}`), CI `lint` job (`eslint . --max-warnings 0`), `pnpm check`.
 - **Failure means:** any lint warning or error on the touched files — `--max-warnings 0` treats warnings as failures, there's no soft tier.
 - **Fix:** fix the code.
 - **Override:** a targeted `// eslint-disable-next-line <rule>` with a justification comment on the same or preceding line. Never a blanket file-level disable, and never widen a rule in `eslint.config.mjs` to fit one function.
 
 ## Prettier
 
-- **Runs:** pre-commit (`prettier --check {staged_files}`), CI `lint` job (`prettier --check .`).
+- **Runs:** pre-commit (`prettier --check {staged_files}`), CI `lint` job (`prettier --check .`), `pnpm check` (inside its lint step).
 - **Failure means:** formatting doesn't match `.prettierrc.json`.
 - **Fix:** `pnpm exec prettier --write <files>` (or `pnpm exec prettier --write .`), then re-stage.
 - **Override:** none needed — this gate is mechanical.
 
 ## dependency-cruiser (cross-service import)
 
-- **Runs:** pre-commit (staged files), CI `architecture` job (`depcruise packages services`).
+- **Runs:** pre-commit (staged files), CI `architecture` job (`depcruise packages services`), `pnpm check`.
 - **Failure means:** a `services/*` module imports another `services/*` module directly, or a `services/*` module imports a `packages/*` other than `contracts`.
 - **Fix:** move the shared code into `packages/contracts` if it genuinely needs to be shared, or replace the direct import with an HTTP call against the other service's published contract.
 - **Override:** **none.** This is the architecture, not a style preference — the boundary is what keeps services independently deployable and lets parallel agent fleets work without stepping on each other.

@@ -10,7 +10,7 @@ Run:
 pnpm check
 ```
 
-This runs everything the pre-push hook runs: tests, typecheck, jscpd, knip, changed-file coverage, `pnpm audit`, and OSV-Scanner. Fix failures before committing; don't route around them.
+This runs everything the pre-push hook runs: tests, typecheck, jscpd, knip, changed-file coverage, `pnpm audit`, and OSV-Scanner. It also runs the lint job (ESLint and Prettier formatting) and the dependency-cruiser architecture rule, the same checks CI runs. Fix failures before committing; don't route around them.
 
 ## Never use `--no-verify`
 
