@@ -11,6 +11,12 @@ Releases are the **only** update signal for downstream clones — there is no me
 - Raised the `vite` pin from 8.1.6 to 8.1.7, which fixes a critical remote code execution flaw in its development server ([GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7)). Vite is here through Vitest, for development only.
 - Required patched `semver` releases (6.3.2 and 7.8.6 or later) to clear a moderate denial-of-service advisory that failed the whole-lockfile OSV scan ([GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6)).
 
+### Changed
+
+- Removed the leftover `services/example-service/.gitignore`. It held only `.vercel`, which the root `.gitignore` already covers.
+- `CLAUDE.md` now imports `AGENTS.md` and points to `docs/maintaining.md`, so the rules live in one place.
+- `pnpm check` now also runs the lint job (ESLint and Prettier formatting) and the dependency-cruiser architecture rule, the same checks CI runs.
+
 ## [1.4.0] - 2026-07-19
 
 ### Added
