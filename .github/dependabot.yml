@@ -4,3 +4,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    ignore:
+      # Types newer than the Node major that CI and deploys run would let code typecheck
+      # against APIs that are missing at runtime. Raise both together, by hand.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
