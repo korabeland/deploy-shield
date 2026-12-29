@@ -18,7 +18,7 @@
     "@stryker-mutator/vitest-runner": "9.6.1",
     "@types/node": "22.20.1",
     "@vitest/coverage-v8": "4.1.12",
-    "dependency-cruiser": "18.7.0",
+    "dependency-cruiser": "18.9.1",
     "eslint": "10.14.0",
     "jscpd": "5.4.2",
     "knip": "6.53.0",
