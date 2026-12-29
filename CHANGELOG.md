@@ -16,6 +16,7 @@ Releases are the **only** update signal for downstream clones — there is no me
 - Removed the leftover `services/example-service/.gitignore`. It held only `.vercel`, which the root `.gitignore` already covers.
 - `CLAUDE.md` now imports `AGENTS.md` and points to `docs/maintaining.md`, so the rules live in one place.
 - `pnpm check` now also runs the lint job (ESLint and Prettier formatting) and the dependency-cruiser architecture rule, the same checks CI runs.
+- Updated development tools: ESLint 10.7.0 to 10.14.0, typescript-eslint 8.64.0 to 8.72.1, dependency-cruiser 18.1.0 to 18.7.0 and jscpd 5.0.12 to 5.4.2.
 
 ## [1.4.0] - 2026-07-19
 
